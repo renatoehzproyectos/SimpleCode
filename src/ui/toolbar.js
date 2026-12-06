@@ -68,7 +68,14 @@ function initShortcuts() {
 export function initToolbar() {
   initTabs();
   initShortcuts();
-  on("status", (msg) => { $("#statusBar").textContent = msg; });
+  let toastTimer;
+  on("status", (msg) => {
+    const bar = $("#statusBar");
+    bar.textContent = msg;
+    bar.classList.add("show"); // only matters in compact (status bar is a toast there)
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => bar.classList.remove("show"), 2800);
+  });
 
   $("#btnUndo").addEventListener("click", undo);
   $("#btnRedo").addEventListener("click", redo);

@@ -46,3 +46,15 @@ src/storage.js          localStorage ("studio_projects" — same key as the orig
 - Block `alert`/`navigate` run in the preview iframe in Play mode.
 - Ctrl+Z only works while the focus is outside the preview iframe (use the ↶ button).
 - Imports: pseudo-classes, @media, @keyframes and unconvertible JS are kept verbatim in Assets → "CSS extra / JavaScript importado".
+
+## Mobile / compact layout
+- `core/layout.js` sets `<html data-layout="desktop|compact" data-orient="bottom|rail">` (one media-query rule, JS + CSS share it).
+  compact = width ≤ 820px OR (touch AND height ≤ 600px). rail = landscape phone.
+- ALL phone styling lives in `src/styles/mobile.css`, every rule scoped under `html[data-layout="compact"]`. Desktop CSS (`main.css`) must not change for phone tweaks.
+- Same DOM as desktop: `#left`, `#right`, `#scriptPanel`, `#addSheet` become bottom sheets (portrait) / side drawers (landscape) via CSS only.
+  `ui/mobile.js` handles dock, sheets (`#app[data-sheet=left|right|script|add]`, `data-tall`, `data-menu`), palette, ☰ menu.
+  Other modules close sheets with `emit("ui:closeSheets")`.
+- `editor/viewport-fit.js` scales the preview iframe to the screen in compact (desktop keeps fixed 1024×700). Device option "Pantalla (auto)" = real screen size.
+- HTML5 drag&drop doesn't exist on touch → `moveElement()` (core/elements.js) + ↑ ↓ ⇤ ⇥ buttons in the Hierarchy sheet.
+- Status bar is a toast in compact. Anything new must be ≥40px tall touch target and not rely on hover.
+- Test phone layouts with Playwright `is_mobile=True, has_touch=True` at 390×780 (portrait) and 932×420 (landscape); `tests/e2e/mobile.py`.

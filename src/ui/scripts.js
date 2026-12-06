@@ -2,6 +2,7 @@
 import { h, $, selectEl, inputEl } from "./dom.js";
 import { state, pushHistory } from "../core/state.js";
 import { on } from "../core/bus.js";
+import { isCompact } from "../core/layout.js";
 import { elementOptions, renderBlockList, rerenderScripts } from "./block-editor.js";
 
 // Add a new trigger: add a line here (and handle it in compiler/blocks.js compileScripts if it isn't an element event).
@@ -47,7 +48,7 @@ export function initScripts() {
     rerenderScripts();
   });
   $("#scriptHeader").addEventListener("click", (e) => {
-    if (e.target.tagName !== "BUTTON") $("#scriptPanel").classList.toggle("collapsed");
+    if (!isCompact() && e.target.tagName !== "BUTTON") $("#scriptPanel").classList.toggle("collapsed");
   });
   on("scripts", renderScripts);
 }

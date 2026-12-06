@@ -127,12 +127,8 @@ h4{margin:10px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.04e
 #statusBar{padding:3px 10px;font-size:11px;color:var(--text-dim);background:var(--bg1);border-top:1px solid var(--line);flex-shrink:0;}
 .hidden{display:none !important;}
 
-/* Mobile */
-@media (max-width: 880px){
-  #main{flex-direction:column;overflow-y:auto;}
-  #left,#right{width:100%;border:none;border-bottom:1px solid var(--line);max-height:220px;}
-  #center{min-height:280px;}
-  #scriptPanel{height:240px;}
-  .stack{width:100%;}
-  #toolbar input#projName{width:90px;}
-}
+/* Toolbar item order on desktop (#fileMenu is display:contents so its buttons join the toolbar flex row) */
+#fileMenu{display:contents;}
+#toolbar .grp.file{order:1;} #toolbar .s1{order:2;} #projName{order:3;} #toolbar .s2{order:4;}
+#toolbar .hist{order:5;} #toolbar .s3{order:6;} #toolbar .play{order:7;} #toolbar .spacer{order:8;} #btnExport{order:9;}
+#btnMenu{order:0;}

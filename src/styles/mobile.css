@@ -1,0 +1,228 @@
+/* =====================================================================
+   COMPACT (phone) layout. Everything here is scoped to html[data-layout="compact"].
+   Desktop is untouched. Set by core/layout.js.
+   Portrait  (data-orient=bottom): dock at the bottom, panels = bottom sheets.
+   Landscape (data-orient=rail)  : dock = left rail, left/right panels = side drawers, scripts = bottom sheet.
+   ===================================================================== */
+
+/* hidden everywhere unless compact turns them on */
+.only-compact, .sheet-head, .lbl-m { display: none; }
+
+html[data-layout="compact"] {
+  --bg0:#12141a; --bg1:#1a1d25; --bg2:#222732; --bg3:#2a303d; --line:#343b4a;
+  --text:#e6e9ef; --text-dim:#98a0b0; --accent:#4c9dff; --accent2:#ff9a52;
+  --radius:12px; --dock-h:64px; --tool-h:52px; --sheet-h:min(56%,460px);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+html[data-layout="compact"][data-orient="rail"] { --dock-h:0px; --tool-h:46px; }
+
+html[data-layout="compact"] body { overscroll-behavior:none; -webkit-tap-highlight-color:transparent; font-size:14px; }
+html[data-layout="compact"] button, html[data-layout="compact"] select, html[data-layout="compact"] input, html[data-layout="compact"] textarea {
+  touch-action:manipulation; font-size:14px; min-height:40px; border-radius:10px; padding:6px 10px;
+}
+html[data-layout="compact"] input[type=color] { min-height:40px; padding:3px; }
+html[data-layout="compact"] button:hover { background:var(--bg3); }
+html[data-layout="compact"] button:active { transform:scale(.97); }
+html[data-layout="compact"] button.primary { background:linear-gradient(180deg,#5aa8ff,#3a86e8); border-color:#3a86e8; box-shadow:0 2px 8px rgba(58,134,232,.35); }
+html[data-layout="compact"] button:disabled { opacity:.4; }
+html[data-layout="compact"] ::-webkit-scrollbar { width:4px; height:4px; }
+html[data-layout="compact"] h4 { font-size:12px; margin:16px 0 8px; padding-bottom:5px; }
+
+/* ---------- app grid ---------- */
+html[data-layout="compact"] #app {
+  height:100dvh; width:100%; max-width:100vw; overflow:hidden; display:grid; position:relative;
+  grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:"toolbar" "main" "dock";
+}
+html[data-layout="compact"][data-orient="rail"] #app {
+  grid-template-columns:calc(60px + var(--safe-l)) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"toolbar toolbar" "dock main";
+}
+html[data-layout="compact"] #toolbar { grid-area:toolbar; }
+html[data-layout="compact"] #main { grid-area:main; position:relative; display:block; overflow:hidden; min-height:0; }
+html[data-layout="compact"] #dock { grid-area:dock; }
+
+/* ---------- toolbar ---------- */
+html[data-layout="compact"] #toolbar {
+  position:relative; z-index:90; flex-wrap:nowrap; gap:6px; background:var(--bg1);
+  padding:calc(6px + var(--safe-t)) calc(8px + var(--safe-r)) 6px calc(8px + var(--safe-l));
+}
+html[data-layout="compact"] #toolbar > * { order:0; }
+html[data-layout="compact"] #toolbar .sep, html[data-layout="compact"] #toolbar .spacer { display:none; }
+html[data-layout="compact"] #toolbar .grp { gap:4px; }
+html[data-layout="compact"] #toolbar button { min-width:42px; padding:6px 8px; font-size:17px; }
+html[data-layout="compact"] #toolbar .lbl { display:none; }
+html[data-layout="compact"] #btnMenu { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; font-size:20px; }
+html[data-layout="compact"] #toolbar input#projName { flex:1; min-width:60px; width:auto; font-weight:600; background:transparent; border-color:transparent; text-overflow:ellipsis; }
+html[data-layout="compact"] #toolbar input#projName:focus { background:var(--bg3); border-color:var(--line); }
+
+/* ☰ popover */
+html[data-layout="compact"] #fileMenu { display:none; }
+html[data-layout="compact"] #app[data-menu="open"] #fileMenu {
+  display:flex; flex-direction:column; gap:6px; position:absolute; top:calc(100% + 6px); left:calc(8px + var(--safe-l));
+  min-width:230px; padding:10px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.6);
+}
+html[data-layout="compact"] #fileMenu .grp.file { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+html[data-layout="compact"] #fileMenu button { width:100%; justify-content:flex-start; text-align:left; font-size:15px; }
+html[data-layout="compact"] #fileMenu .lbl, html[data-layout="compact"] #fileMenu .lbl-m { display:inline; }
+
+/* ---------- canvas ---------- */
+html[data-layout="compact"] #center { position:absolute; inset:0; min-width:0; }
+html[data-layout="compact"] #toolbar, html[data-layout="compact"] #dock, html[data-layout="compact"] #main { min-width:0; }
+html[data-layout="compact"] #canvasBar { padding:4px 10px; gap:8px; min-height:42px; background:var(--bg1); }
+html[data-layout="compact"] #deviceSelect { width:auto; min-height:34px; padding:2px 8px; font-size:13px; }
+html[data-layout="compact"] #canvasBar #modeIndicator { font-size:10px; background:var(--bg3); padding:4px 8px; border-radius:20px; white-space:nowrap; }
+html[data-layout="compact"] #canvasBar #selInfo { flex:1; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; font-size:11px; }
+html[data-layout="compact"] #canvasBar .spacer { display:none; }
+html[data-layout="compact"] #canvasWrap { padding:10px; overflow:auto; transition:padding .2s; -webkit-overflow-scrolling:touch; }
+html[data-layout="compact"] #viewportFrame { border-radius:6px; box-shadow:0 6px 28px rgba(0,0,0,.55); }
+/* keep the page scrollable above whichever sheet is open */
+html[data-layout="compact"][data-orient="bottom"] #app[data-sheet] #canvasWrap { padding-bottom:calc(var(--sheet-pad,46%) + 10px); }
+
+/* banners (placing / move-resize) float above the dock where the thumb is */
+html[data-layout="compact"] #placeBanner, html[data-layout="compact"] #floatToolbar {
+  top:auto; bottom:14px; border-radius:16px; padding:8px 12px; gap:8px; max-width:calc(100% - 20px); font-size:13px; flex-wrap:wrap; justify-content:center;
+  background:rgba(30,34,44,.94); backdrop-filter:blur(8px);
+}
+html[data-layout="compact"] #placeBanner { background:rgba(58,134,232,.96); }
+html[data-layout="compact"] #floatToolbar #floatToolbarLabel { font-size:12px; }
+
+/* ---------- sheets ---------- */
+html[data-layout="compact"] #left, html[data-layout="compact"] #right,
+html[data-layout="compact"] #scriptPanel, html[data-layout="compact"] #addSheet {
+  position:absolute; z-index:50; background:var(--bg1); border:1px solid var(--line); width:auto; max-height:none;
+  box-shadow:0 -10px 40px rgba(0,0,0,.55); transition:transform .24s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column;
+}
+html[data-layout="compact"] .sheet-head {
+  display:flex; align-items:center; gap:8px; padding:12px 10px 6px 14px; flex-shrink:0; position:relative; touch-action:none; cursor:grab;
+}
+html[data-layout="compact"] .sheet-head .grab { position:absolute; top:6px; left:50%; width:38px; height:4px; margin-left:-19px; border-radius:4px; background:#4a5264; }
+html[data-layout="compact"] .sheet-head .sheet-title { flex:1; font-weight:700; font-size:15px; color:#fff; }
+html[data-layout="compact"] .sheet-head button, html[data-layout="compact"] #scriptHeader .sheet-expand, html[data-layout="compact"] #scriptHeader .sheet-close {
+  width:38px; min-width:38px; height:38px; min-height:38px; padding:0; font-size:15px; background:var(--bg3); border-radius:50%;
+}
+html[data-layout="compact"] #scriptHeader .sheet-expand, html[data-layout="compact"] #scriptHeader .sheet-close { display:inline-flex; align-items:center; justify-content:center; }
+html[data-layout="compact"][data-orient="rail"] .sheet-expand { display:none !important; }
+
+/* portrait: bottom sheets */
+html[data-layout="compact"][data-orient="bottom"] #left, html[data-layout="compact"][data-orient="bottom"] #right,
+html[data-layout="compact"][data-orient="bottom"] #scriptPanel, html[data-layout="compact"][data-orient="bottom"] #addSheet {
+  left:0; right:0; bottom:0; height:var(--sheet-h); border-radius:20px 20px 0 0; border-bottom:none; transform:translateY(106%);
+}
+html[data-layout="compact"][data-orient="bottom"] #addSheet { height:auto; max-height:70%; }
+html[data-layout="compact"] #app[data-tall] { --sheet-h:calc(100% - 6px); }
+html[data-layout="compact"] #app[data-sheet="left"] #left, html[data-layout="compact"] #app[data-sheet="right"] #right,
+html[data-layout="compact"] #app[data-sheet="script"] #scriptPanel, html[data-layout="compact"] #app[data-sheet="add"] #addSheet { transform:none; }
+html[data-layout="compact"] #scriptPanel.collapsed { height:var(--sheet-h); }
+html[data-layout="compact"] #app[data-sheet="add"] { --sheet-pad:34%; }
+
+/* landscape: drawers */
+html[data-layout="compact"][data-orient="rail"] #left { left:0; top:0; bottom:0; width:min(380px,52%); border-radius:0 18px 18px 0; border-left:none; transform:translateX(-106%); box-shadow:10px 0 40px rgba(0,0,0,.55); }
+html[data-layout="compact"][data-orient="rail"] #right { right:0; top:0; bottom:0; width:min(380px,52%); border-radius:18px 0 0 18px; border-right:none; transform:translateX(106%); box-shadow:-10px 0 40px rgba(0,0,0,.55); }
+html[data-layout="compact"][data-orient="rail"] #scriptPanel { left:0; right:0; bottom:0; height:68%; border-radius:18px 18px 0 0; border-bottom:none; transform:translateY(106%); }
+html[data-layout="compact"][data-orient="rail"] #addSheet { left:50%; bottom:0; width:min(560px,92%); margin-left:calc(min(560px,92%) / -2); height:auto; max-height:80%; border-radius:18px 18px 0 0; border-bottom:none; transform:translateY(106%); }
+html[data-layout="compact"][data-orient="rail"] #app[data-sheet="left"] #left, html[data-layout="compact"][data-orient="rail"] #app[data-sheet="right"] #right { transform:none; }
+html[data-layout="compact"][data-orient="rail"] #app[data-sheet="script"] #scriptPanel, html[data-layout="compact"][data-orient="rail"] #app[data-sheet="add"] #addSheet { transform:none; }
+
+/* sheet content */
+html[data-layout="compact"] .tabs { margin:4px 12px 6px; padding:4px; gap:4px; background:var(--bg0); border:none; border-radius:14px; }
+html[data-layout="compact"] .tab { padding:10px 4px; border-radius:11px; border:none; font-size:12px; font-weight:600; }
+html[data-layout="compact"] .tab.active { background:var(--accent); color:#fff; border:none; }
+html[data-layout="compact"] .tab-content { padding:4px 14px calc(14px + var(--safe-b)); -webkit-overflow-scrolling:touch; }
+html[data-layout="compact"] .hint { display:none; }
+html[data-layout="compact"] .hier-toolbar { gap:8px; }
+html[data-layout="compact"] .hier-toolbar select { min-height:42px; }
+
+/* hierarchy */
+html[data-layout="compact"] #treeActions { display:flex; align-items:center; gap:6px; margin:2px 0 10px; padding:6px; background:var(--bg2); border-radius:12px; }
+html[data-layout="compact"] #treeActions button { width:44px; min-width:44px; padding:0; font-size:18px; }
+html[data-layout="compact"] #treeActions .mini { flex:1; margin-left:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+html[data-layout="compact"] .tree-row { padding:10px 8px; gap:8px; border-radius:10px; font-size:14px; }
+html[data-layout="compact"] .tree-row .twisty { width:16px; font-size:11px; }
+html[data-layout="compact"] .tree-row .tag-icon { font-size:14px; opacity:.85; }
+html[data-layout="compact"] .tree-row.selected { background:linear-gradient(90deg,#2b5a8e,#2a4f7a); box-shadow:inset 3px 0 0 var(--accent); }
+html[data-layout="compact"] .tree-row button { min-height:32px; min-width:32px; padding:0; border-radius:8px; }
+html[data-layout="compact"] .tree-children { margin-left:12px; }
+
+/* inspector */
+html[data-layout="compact"] .field-row { gap:10px; margin-bottom:8px; }
+html[data-layout="compact"] .field-row label { width:96px; font-size:12px; }
+html[data-layout="compact"] .empty-msg { margin-top:24px; font-size:13px; }
+
+/* templates / assets */
+html[data-layout="compact"] .tpl-card { padding:12px; border-radius:14px; }
+html[data-layout="compact"] .tpl-card h5 { font-size:14px; }
+html[data-layout="compact"] .tpl-card p { font-size:12px; }
+html[data-layout="compact"] .asset-item { padding:10px; border-radius:10px; font-size:13px; }
+html[data-layout="compact"] .var-row select { width:84px; }
+html[data-layout="compact"] #extraCssBox, html[data-layout="compact"] #rawJsBox { font-size:12px !important; }
+
+/* element palette */
+html[data-layout="compact"] #palette { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:6px 14px calc(16px + var(--safe-b)); overflow:auto; }
+html[data-layout="compact"][data-orient="rail"] #palette { grid-template-columns:repeat(4,1fr); }
+html[data-layout="compact"] .pal-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:76px; padding:10px 4px; background:var(--bg2); border-radius:16px; }
+html[data-layout="compact"] .pal-item:active { background:var(--accent); }
+html[data-layout="compact"] .pal-ico { font-size:24px; line-height:1; }
+html[data-layout="compact"] .pal-name { font-size:11px; color:var(--text-dim); text-align:center; }
+
+/* script editor */
+html[data-layout="compact"] #scriptHeader { gap:8px; padding:12px 10px 8px 14px; flex-wrap:wrap; cursor:default; position:relative; }
+html[data-layout="compact"] #scriptHeader::before { content:""; position:absolute; top:6px; left:50%; width:38px; height:4px; margin-left:-19px; border-radius:4px; background:#4a5264; }
+html[data-layout="compact"] #scriptHeader { flex-wrap:nowrap; }
+html[data-layout="compact"] #scriptHeader b { display:none; }
+html[data-layout="compact"] #scriptHeader .sheet-title { order:-1; font-weight:700; font-size:15px; color:#fff; }
+html[data-layout="compact"] #scriptHeader #btnAddStack { font-size:13px; padding:6px 12px; white-space:nowrap; }
+html[data-layout="compact"] #scriptHeader .mini { display:none; }
+html[data-layout="compact"] #scriptHeader .spacer { flex:1; }
+html[data-layout="compact"] #scriptBody { padding:10px 12px calc(16px + var(--safe-b)); flex-direction:column; flex-wrap:nowrap; gap:12px; -webkit-overflow-scrolling:touch; }
+html[data-layout="compact"] .stack { width:100%; border-radius:14px; overflow:hidden; }
+html[data-layout="compact"] .stack-head { border-radius:0; padding:8px 10px; gap:6px; }
+html[data-layout="compact"] .stack-body { padding:10px; gap:8px; }
+html[data-layout="compact"] .blk { padding:8px; gap:6px; border-radius:10px; }
+html[data-layout="compact"] .blk .del { min-height:32px; min-width:32px; padding:0; font-size:16px; border-radius:8px; background:transparent; }
+html[data-layout="compact"] .blk-children { margin-left:8px; padding-left:8px; }
+html[data-layout="compact"] .blk-lbl { font-size:12px; }
+html[data-layout="compact"] .op-editor { flex-wrap:wrap; padding:4px 6px; border-radius:8px; }
+html[data-layout="compact"] .op-editor select, html[data-layout="compact"] .op-editor input { min-height:36px; font-size:13px; padding:4px 8px; }
+html[data-layout="compact"] .op-editor input[type=text], html[data-layout="compact"] .op-editor input[type=number] { width:84px; }
+html[data-layout="compact"] .add-blk-row select { min-height:42px; }
+
+/* ---------- dock ---------- */
+html[data-layout="compact"] #dock {
+  display:flex; align-items:stretch; justify-content:space-around; gap:2px; z-index:70; background:var(--bg1); border-top:1px solid var(--line);
+  padding:6px calc(6px + var(--safe-r)) calc(6px + var(--safe-b)) calc(6px + var(--safe-l));
+}
+html[data-layout="compact"] #dock button {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:50px; padding:4px 2px;
+  background:transparent; border:none; color:var(--text-dim); border-radius:14px;
+}
+html[data-layout="compact"] #dock .ico { font-size:21px; line-height:1; }
+html[data-layout="compact"] #dock .dl { font-size:10.5px; font-weight:600; letter-spacing:.02em; }
+html[data-layout="compact"] #dock button.active { color:#fff; background:rgba(76,157,255,.18); }
+html[data-layout="compact"] #dock button.fab { flex:0 0 58px; margin-top:-22px; height:58px; min-height:58px; border-radius:50%; color:#fff;
+  background:linear-gradient(180deg,#5aa8ff,#3a86e8); box-shadow:0 6px 18px rgba(58,134,232,.5), 0 0 0 5px var(--bg1); }
+html[data-layout="compact"] #dock button.fab .ico { font-size:26px; font-weight:300; }
+html[data-layout="compact"] #dock button.fab .dl { display:none; }
+html[data-layout="compact"] #dock button.fab.active { background:linear-gradient(180deg,#ff9a52,#f07a2a); }
+
+/* landscape: dock becomes a vertical rail */
+html[data-layout="compact"][data-orient="rail"] #dock {
+  flex-direction:column; justify-content:flex-start; gap:4px; border-top:none; border-right:1px solid var(--line);
+  padding:8px 6px 8px calc(6px + var(--safe-l)); overflow-y:auto;
+}
+html[data-layout="compact"][data-orient="rail"] #dock button { flex:0 0 auto; min-height:52px; }
+html[data-layout="compact"][data-orient="rail"] #dock button.fab { flex:0 0 52px; height:52px; min-height:52px; width:52px; margin:2px auto; box-shadow:0 4px 14px rgba(58,134,232,.5); }
+
+/* ---------- status bar → toast ---------- */
+html[data-layout="compact"] #statusBar {
+  position:fixed; left:50%; bottom:calc(var(--dock-h) + var(--safe-b) + 14px); transform:translate(-50%,12px); z-index:120; max-width:88vw;
+  padding:9px 16px; border-radius:22px; background:rgba(8,10,14,.92); color:#fff; border:1px solid var(--line); font-size:13px;
+  opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; text-align:center;
+}
+html[data-layout="compact"] #statusBar.show { opacity:1; transform:translate(-50%,0); }
+html[data-layout="compact"][data-orient="rail"] #statusBar { bottom:14px; left:calc(50% + 30px); }
+
+/* landscape: when a side drawer opens, shift the canvas so the preview stays visible beside it */
+html[data-layout="compact"] #canvasWrap { justify-content:safe center; }
+html[data-layout="compact"][data-orient="rail"] #app[data-sheet="right"] #canvasWrap { padding-right:calc(min(380px,52%) + 10px); }
+html[data-layout="compact"][data-orient="rail"] #app[data-sheet="left"] #canvasWrap { padding-left:calc(min(380px,52%) + 10px); }

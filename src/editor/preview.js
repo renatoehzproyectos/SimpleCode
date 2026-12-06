@@ -43,6 +43,7 @@ frame.addEventListener("load", () => {
 export function startPlacing(tag) {
   if (state.mode !== "edit") { setStatus("Detén la reproducción para editar el proyecto."); return; }
   closeFloatToolbar();
+  emit("ui:closeSheets");
   state.placingTag = tag;
   $("#placeBanner").classList.add("show");
   postToFrame({ type: "setPlacing", tag });
@@ -74,6 +75,7 @@ function placeElement(d) {
 export function openFloatToolbar(id) {
   state.interactionId = id;
   state.interactionMode = null;
+  emit("ui:closeSheets");
   selectElement(id);
   $("#floatToolbarLabel").textContent = "Editando: " + el(id).name;
   $("#floatToolbar").classList.add("show");
@@ -150,5 +152,4 @@ export function initPreview() {
   $("#btnFloatDone").addEventListener("click", closeFloatToolbar);
   $("#btnCancelPlace").addEventListener("click", cancelPlacing);
   $("#btnAddEl").addEventListener("click", () => startPlacing($("#newElTag").value));
-  $("#deviceSelect").addEventListener("change", (e) => { frame.width = e.target.value; });
 }

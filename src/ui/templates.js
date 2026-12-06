@@ -15,6 +15,7 @@ export function initTemplates() {
             state.selectedId = t.apply();
             $('.tabs .tab[data-tab="hierarchy"]').click();
             emit("all");
+            emit("ui:closeSheets"); // phones: reveal the result on the canvas
             setStatus("Plantilla insertada: " + t.title);
           },
         }, "+ Insertar plantilla")

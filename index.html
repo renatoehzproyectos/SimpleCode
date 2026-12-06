@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1e24">
 <title>Web Page Studio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233a8fd9'/%3E%3C/svg%3E">
 </head>
@@ -10,27 +11,30 @@
 <div id="app">
 
   <div id="toolbar">
-    <div class="grp">
-      <button id="btnNew" title="New Project">🆕</button>
-      <button id="btnSave" title="Save">💾</button>
-      <button id="btnLoad" title="Load">📂</button>
-      <button id="btnImportZip" title="Importar .zip, uno o varios archivos (.html/.css/.js), o un .html con todo embebido">📦 Importar</button>
-      <input type="file" id="zipInput" accept=".zip,.html,.htm,.css,.js" multiple style="display:none">
+    <button id="btnMenu" class="icon-btn only-compact" title="Menú del proyecto" aria-label="Menú del proyecto">☰</button>
+    <div id="fileMenu">
+      <div class="grp file">
+        <button id="btnNew" title="New Project">🆕<span class="lbl-m"> Nuevo proyecto</span></button>
+        <button id="btnSave" title="Save">💾<span class="lbl-m"> Guardar</span></button>
+        <button id="btnLoad" title="Load">📂<span class="lbl-m"> Cargar</span></button>
+        <button id="btnImportZip" title="Importar .zip, uno o varios archivos (.html/.css/.js), o un .html con todo embebido">📦<span class="lbl"> Importar</span></button>
+        <input type="file" id="zipInput" accept=".zip,.html,.htm,.css,.js" multiple style="display:none">
+      </div>
+      <button id="btnExport" class="primary" title="Export standalone HTML">⬇<span class="lbl"> Export index.html</span></button>
     </div>
-    <div class="sep"></div>
+    <div class="sep s1"></div>
     <input id="projName" value="Untitled Project" title="Project name">
-    <div class="sep"></div>
-    <div class="grp">
-      <button id="btnUndo" title="Undo">↶</button>
-      <button id="btnRedo" title="Redo">↷</button>
+    <div class="sep s2"></div>
+    <div class="grp hist">
+      <button id="btnUndo" title="Undo" aria-label="Deshacer">↶</button>
+      <button id="btnRedo" title="Redo" aria-label="Rehacer">↷</button>
     </div>
-    <div class="sep"></div>
-    <div class="grp">
-      <button id="btnPlay" class="primary" title="Play">▶ Play</button>
-      <button id="btnStop" title="Stop" disabled>⏹ Stop</button>
+    <div class="sep s3"></div>
+    <div class="grp play">
+      <button id="btnPlay" class="primary" title="Play">▶<span class="lbl"> Play</span></button>
+      <button id="btnStop" title="Stop" disabled>⏹<span class="lbl"> Stop</span></button>
     </div>
     <div class="spacer"></div>
-    <button id="btnExport" class="primary" title="Export standalone HTML">⬇ Export index.html</button>
   </div>
 
   <div id="main">
@@ -46,7 +50,14 @@
           <select id="newElTag"></select>
           <button id="btnAddEl" class="primary">+ Add</button>
         </div>
-        <div class="mini" style="margin-bottom:6px;">Tras pulsar + Add, toca un punto del lienzo para colocar el elemento ahí.</div>
+        <div class="mini hint" style="margin-bottom:6px;">Tras pulsar + Add, toca un punto del lienzo para colocar el elemento ahí.</div>
+        <div id="treeActions" class="only-compact">
+          <button id="treeUp" title="Subir">↑</button>
+          <button id="treeDown" title="Bajar">↓</button>
+          <button id="treeOut" title="Sacar del contenedor">⇤</button>
+          <button id="treeIn" title="Meter en el elemento de arriba">⇥</button>
+          <span class="mini" id="treeActionsLabel">Mover</span>
+        </div>
         <div id="hierarchyTree"></div>
       </div>
       <div class="tab-content" data-tab="templates">
@@ -79,6 +90,7 @@
           <option value="1024">Desktop (1024)</option>
           <option value="768">Tablet (768)</option>
           <option value="390">Mobile (390)</option>
+          <option value="fit">Pantalla (auto)</option>
         </select>
         <span class="mini" id="modeIndicator">EDIT MODE</span>
         <div class="spacer"></div>
@@ -109,6 +121,9 @@
       </div>
     </div>
 
+    <!-- ADD PALETTE (compact only) -->
+    <div id="addSheet" class="only-compact"><div id="palette"></div></div>
+
     <!-- RIGHT -->
     <div class="panel" id="right">
       <div class="tabs">
@@ -119,6 +134,14 @@
       <div class="tab-content" data-tab="attrs" id="attrsTab"></div>
     </div>
   </div>
+
+  <nav id="dock" class="only-compact" aria-label="Paneles">
+    <button data-sheet="left" data-tab="hierarchy"><span class="ico">🌳</span><span class="dl">Capas</span></button>
+    <button data-sheet="right"><span class="ico">🎨</span><span class="dl">Estilo</span></button>
+    <button data-sheet="add" class="fab"><span class="ico">＋</span><span class="dl">Añadir</span></button>
+    <button data-sheet="script"><span class="ico">🧩</span><span class="dl">Bloques</span></button>
+    <button data-sheet="left" data-tab="templates"><span class="ico">📚</span><span class="dl">Recursos</span></button>
+  </nav>
 
   <div id="statusBar">Ready.</div>
 </div>

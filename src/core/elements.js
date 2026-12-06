@@ -51,3 +51,30 @@ export function reparent(id, newParentId, index) {
   else np.children.splice(index, 0, id);
   e.parent = np.id;
 }
+
+/**
+ * Keyboard/touch-friendly alternative to drag & drop.
+ * dir: "up" | "down" (reorder among siblings) · "in" (become last child of the previous sibling)
+ *      · "out" (move next to its parent, in the grandparent). Returns true if something moved.
+ */
+export function moveElement(id, dir) {
+  const e = getEl(id);
+  if (!e || id === state.project.rootId) return false;
+  const parent = getEl(e.parent);
+  const sibs = parent.children;
+  const idx = sibs.indexOf(id);
+  if (dir === "up" && idx > 0) { [sibs[idx - 1], sibs[idx]] = [sibs[idx], sibs[idx - 1]]; return true; }
+  if (dir === "down" && idx < sibs.length - 1) { [sibs[idx + 1], sibs[idx]] = [sibs[idx], sibs[idx + 1]]; return true; }
+  if (dir === "in" && idx > 0) {
+    const prev = getEl(sibs[idx - 1]);
+    if (isLeafTag(prev.tag)) return false;
+    reparent(id, prev.id, null);
+    return true;
+  }
+  if (dir === "out" && parent.id !== state.project.rootId) {
+    const gp = getEl(parent.parent);
+    reparent(id, gp.id, gp.children.indexOf(parent.id) + 1);
+    return true;
+  }
+  return false;
+}
