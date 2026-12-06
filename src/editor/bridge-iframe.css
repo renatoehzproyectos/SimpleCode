@@ -1,0 +1,5 @@
+[data-studio-hover]{outline:1px dashed #4fc3f7 !important;outline-offset:-1px;}
+[data-studio-sel]{outline:2px solid #ff8a3d !important;outline-offset:-2px;}
+[data-studio-editing]{outline:2px dashed #ff8a3d !important;outline-offset:-2px;}
+.studio-handle{position:absolute;width:20px;height:20px;background:#ff8a3d;border:2px solid #fff;border-radius:50%;cursor:nwse-resize;z-index:999999;box-shadow:0 0 6px rgba(0,0,0,.6);touch-action:none;}
+body.studio-placing, body.studio-placing *{cursor:crosshair !important;}
