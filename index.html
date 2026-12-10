@@ -20,7 +20,9 @@
         <button id="btnImportZip" title="Importar .zip, uno o varios archivos (.html/.css/.js), o un .html con todo embebido">📦<span class="lbl"> Importar</span></button>
         <input type="file" id="zipInput" accept=".zip,.html,.htm,.css,.js" multiple style="display:none">
       </div>
-      <button id="btnExport" class="primary" title="Export standalone HTML">⬇<span class="lbl"> Export index.html</span></button>
+      <button id="btnExport" class="primary" title="Descargar la página actual como un solo archivo HTML">⬇<span class="lbl"> Export index.html</span></button>
+      <button id="btnExportZip" title="Descargar el sitio completo (todas las páginas) en un ZIP con HTML, CSS y JS separados">🗜<span class="lbl"> Export ZIP</span></button>
+      <button id="btnCode" title="Ver el código generado">&lt;/&gt;<span class="lbl"> Ver código</span></button>
     </div>
     <div class="sep s1"></div>
     <input id="projName" value="Untitled Project" title="Project name">
@@ -46,6 +48,12 @@
         <div class="tab" data-tab="assets">Assets</div>
       </div>
       <div class="tab-content active" data-tab="hierarchy">
+        <div id="pageBar">
+          <select id="pageSelect" title="Página que estás editando"></select>
+          <button id="btnAddPage" title="Nueva página">＋</button>
+          <button id="btnRenamePage" title="Renombrar página">✎</button>
+          <button id="btnDeletePage" title="Eliminar página">🗑</button>
+        </div>
         <div class="hier-toolbar">
           <select id="newElTag"></select>
           <button id="btnAddEl" class="primary">+ Add</button>
@@ -69,16 +77,18 @@
         <h4>Variables</h4>
         <div id="varList"></div>
         <button id="btnAddVar">+ Add Variable</button>
+        <h4>Proyecto y SEO</h4>
+        <div id="settingsBox"></div>
         <h4>Project</h4>
         <div class="asset-item"><span>Elements</span><span id="statElCount" class="badge">0</span></div>
         <div class="asset-item"><span>Scripts</span><span id="statScCount" class="badge">0</span></div>
         <h4>Saved Projects</h4>
         <div id="savedList"></div>
-        <h4>Importado desde ZIP (avanzado)</h4>
-        <div class="mini" style="margin-bottom:4px;">Reglas con :hover/:focus, @media, @keyframes y JS que no se puede convertir a bloques se preservan aquí tal cual (se exportan igual).</div>
+        <h4>CSS / JS personalizado (avanzado)</h4>
+        <div class="mini" style="margin-bottom:4px;">Escribe aquí tu propio CSS (@keyframes, @media, :hover…) y JavaScript: se incluyen en todas las páginas. También guarda lo que el importador no pudo convertir a bloques.</div>
         <div class="mini" style="margin:6px 0 2px;">CSS extra</div>
         <textarea id="extraCssBox" style="width:100%;min-height:70px;font-family:monospace;font-size:11px;"></textarea>
-        <div class="mini" style="margin:6px 0 2px;">JavaScript importado</div>
+        <div class="mini" style="margin:6px 0 2px;">JavaScript</div>
         <textarea id="rawJsBox" style="width:100%;min-height:90px;font-family:monospace;font-size:11px;"></textarea>
       </div>
     </div>
@@ -146,6 +156,18 @@
   <div id="statusBar">Ready.</div>
 </div>
 
+<div id="codeModal" role="dialog" aria-label="Código generado">
+  <div class="code-card">
+    <div class="code-head">
+      <b>Código generado</b>
+      <select id="codeFile"></select>
+      <span class="spacer"></span>
+      <button id="btnCodeCopy" class="primary">Copiar</button>
+      <button id="btnCodeClose">✕</button>
+    </div>
+    <textarea id="codeText" readonly spellcheck="false"></textarea>
+  </div>
+</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

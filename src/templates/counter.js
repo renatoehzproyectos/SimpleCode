@@ -1,4 +1,4 @@
-import { state, pushHistory } from "../core/state.js";
+import { state, pushHistory, currentRootId, currentPage } from "../core/state.js";
 import { addElement } from "../core/elements.js";
 import { newBlockId } from "../core/project.js";
 
@@ -12,7 +12,7 @@ export default {
     while (p.variables.some((v) => v.name === varName)) varName = "count" + ++n;
     p.variables.push({ name: varName, type: "number", initial: "0" });
 
-    const wrapId = addElement("container", p.rootId);
+    const wrapId = addElement("container", currentRootId());
     Object.assign(p.elements[wrapId], { name: "ContadorBox" });
     Object.assign(p.elements[wrapId].style, { display: "flex", "align-items": "center", gap: "10px", padding: "12px" });
 
@@ -30,7 +30,7 @@ export default {
     Object.assign(p.elements[plusId].style, btnStyle("#4caf50"));
 
     const step = (btnId, by) => p.scripts.push({
-      event: "click", target: btnId, key: "", ms: 1000,
+      page: currentPage().id, event: "click", target: btnId, key: "", ms: 1000,
       children: [
         { id: newBlockId(), type: "changeVar", name: varName, value: { kind: "number", value: by } },
         { id: newBlockId(), type: "setText", target: displayId, value: { kind: "variable", name: varName } },

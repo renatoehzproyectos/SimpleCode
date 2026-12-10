@@ -90,13 +90,17 @@ function initMenu() {
 
 /* ---------- element palette ---------- */
 function initPalette() {
+  const groups = new Map();
+  Object.entries(TAGS).forEach(([tag, t]) => { if (!groups.has(t.group)) groups.set(t.group, []); groups.get(t.group).push([tag, t]); });
   $("#palette").replaceChildren(
-    ...Object.entries(TAGS).map(([tag, t]) =>
-      h("button", { class: "pal-item", onClick: () => { closeSheet(); startPlacing(tag); } },
-        h("span", { class: "pal-ico" }, t.icon),
-        h("span", { class: "pal-name" }, t.label)
-      )
-    )
+    ...[...groups].flatMap(([group, items]) => [
+      h("div", { class: "pal-group" }, group),
+      ...items.map(([tag, t]) =>
+        h("button", { class: "pal-item", onClick: () => { closeSheet(); startPlacing(tag); } },
+          h("span", { class: "pal-ico" }, t.icon),
+          h("span", { class: "pal-name" }, t.label)
+        )),
+    ])
   );
 }
 

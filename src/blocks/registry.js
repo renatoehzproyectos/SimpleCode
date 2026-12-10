@@ -5,7 +5,7 @@
 //   label:   "Set Text",                      // text in the "+ Add block…" menu
 //   group:   "Elements",                      // optional: menu grouping label (cosmetic)
 //   control: false,                           // true → drawn with the brown "control" style
-//   create:  (project) => ({ ...fields }),    // default extra fields for a new block
+//   create:  (project, selectedId) => ({ ...fields }),  // default extra fields (selectedId = element selected in the editor)
 //   compile: (b, c) => "js code string",      // c = compile context, see compiler/blocks.js
 //   render:  (b, row, h) => void,             // fill `row` with the block's UI, h = helpers, see ui/block-editor.js
 // })

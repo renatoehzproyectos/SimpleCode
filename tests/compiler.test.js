@@ -68,7 +68,7 @@ describe("html / document", () => {
   });
 
   it("edit mode injects the bridge and skips user scripts; export is clean", () => {
-    TEMPLATES[0].apply();
+    TEMPLATES.find((t) => t.title.startsWith("Botón que navega")).apply();
     const edit = genDocument(state.project, "edit");
     const exp = genDocument(state.project, "export");
     expect(edit).toContain("studio:true");

@@ -5,7 +5,9 @@
 //   select {id}  placed {parentId,x,y}  dblclick {id}  moved {id,left,top}  resized {id,width,height}
 // Messages TO the iframe:
 //   highlight {id}  setPlacing {tag}  setMode {id, mode:'move'|'resize'|null}
-import { state, pushHistory, setStatus } from "../core/state.js";
+import { state, pushHistory, setStatus, currentRootId } from "../core/state.js";
+import { pageFile, isPageRoot } from "../core/project.js";
+import { setPage } from "../core/pages.js";
 import { addElement } from "../core/elements.js";
 import { isLeafTag } from "../core/tags.js";
 import { selectElement } from "../core/selection.js";
@@ -25,7 +27,7 @@ export function postToFrame(msg) {
 
 export function updateViewport() {
   const mode = state.mode === "play" ? "play" : "edit";
-  frame.srcdoc = genDocument(state.project, mode);
+  frame.srcdoc = genDocument(state.project, mode, state.pageId);
   pendingHighlight = mode === "edit" ? state.selectedId : null;
 }
 
@@ -59,7 +61,7 @@ export function cancelPlacing() {
 function placeElement(d) {
   pushHistory();
   let parentId = parseInt(d.parentId);
-  if (isNaN(parentId) || !el(parentId) || isLeafTag(el(parentId).tag)) parentId = state.project.rootId;
+  if (isNaN(parentId) || !el(parentId) || isLeafTag(el(parentId).tag)) parentId = currentRootId();
   const newId = addElement(state.placingTag, parentId);
   const parent = el(parentId);
   if (!parent.style.position || parent.style.position === "static") parent.style.position = "relative";
@@ -104,7 +106,13 @@ function syncFloatButtons() {
 /* ---------- messages from the iframe ---------- */
 window.addEventListener("message", (e) => {
   const d = e.data;
-  if (!d || !d.studio || state.mode === "play") return; // the bridge only exists in edit mode
+  if (!d || !d.studio) return;
+  if (d.type === "gotoPage") { // Play mode: a link to another page of the project was clicked
+    const page = state.project.pages.find((p) => pageFile(p) === d.file);
+    if (page) setPage(page.id); else setStatus(`No existe la página ${d.file}.`);
+    return;
+  }
+  if (state.mode === "play") return; // the edit bridge only exists in edit mode
 
   switch (d.type) {
     case "select":
@@ -115,7 +123,7 @@ window.addEventListener("message", (e) => {
       break;
     case "dblclick": {
       const id = idNum(d.id);
-      if (el(id) && id !== state.project.rootId) openFloatToolbar(id);
+      if (el(id) && !isPageRoot(state.project, id)) openFloatToolbar(id);
       break;
     }
     case "moved": {

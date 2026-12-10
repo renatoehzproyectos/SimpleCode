@@ -1,4 +1,5 @@
-import { state } from "./state.js";
+import { state, currentRootId } from "./state.js";
+import { isPageRoot } from "./project.js";
 import { TAGS, isLeafTag, tagHtml, VOID_HTML_TAGS } from "./tags.js";
 
 /** Real HTML tag of an element (imports keep their original tag in `rawTag`). */
@@ -18,11 +19,20 @@ export function newElementDefaults(tag) {
 
 export function addElement(tag, parentId) {
   const p = getEl(parentId);
-  if (!p || isLeafTag(p.tag)) parentId = state.project.rootId;
+  if (!p || isLeafTag(p.tag)) parentId = currentRootId();
   const id = state.project.nextId++;
   const e = { ...newElementDefaults(tag), id, parent: parentId };
   state.project.elements[id] = e;
   getEl(parentId).children.push(id);
+  // default children (table rows, nav links, list items…)
+  TAGS[tag]?.scaffold?.(id, (t, parent, patch = {}) => {
+    const cid = addElement(t, parent);
+    const c = getEl(cid);
+    if (patch.text !== undefined) c.text = patch.text;
+    Object.assign(c.attrs, patch.attrs || {});
+    Object.assign(c.style, patch.style || {});
+    return cid;
+  });
   return id;
 }
 
@@ -46,7 +56,7 @@ export function reparent(id, newParentId, index) {
   if (old) old.children = old.children.filter((c) => c !== id);
 
   let np = getEl(newParentId);
-  if (!np || isLeafTag(np.tag)) np = getEl(state.project.rootId);
+  if (!np || isLeafTag(np.tag)) np = getEl(currentRootId());
   if (index == null || index < 0 || index > np.children.length) np.children.push(id);
   else np.children.splice(index, 0, id);
   e.parent = np.id;
@@ -59,7 +69,7 @@ export function reparent(id, newParentId, index) {
  */
 export function moveElement(id, dir) {
   const e = getEl(id);
-  if (!e || id === state.project.rootId) return false;
+  if (!e || isPageRoot(state.project, id)) return false;
   const parent = getEl(e.parent);
   const sibs = parent.children;
   const idx = sibs.indexOf(id);
@@ -71,7 +81,7 @@ export function moveElement(id, dir) {
     reparent(id, prev.id, null);
     return true;
   }
-  if (dir === "out" && parent.id !== state.project.rootId) {
+  if (dir === "out" && !isPageRoot(state.project, parent.id)) {
     const gp = getEl(parent.parent);
     reparent(id, gp.id, gp.children.indexOf(parent.id) + 1);
     return true;

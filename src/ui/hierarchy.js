@@ -1,5 +1,6 @@
 import { h, $ } from "./dom.js";
-import { state, pushHistory } from "../core/state.js";
+import { state, pushHistory, currentRootId } from "../core/state.js";
+import { isPageRoot, reachableIds } from "../core/project.js";
 import { TAGS, isLeafTag, tagIcon } from "../core/tags.js";
 import { deleteElementRec, reparent } from "../core/elements.js";
 import { selectElement } from "../core/selection.js";
@@ -9,7 +10,7 @@ const tree = $("#hierarchyTree");
 
 function node(id) {
   const e = state.project.elements[id];
-  const isRoot = id === state.project.rootId;
+  const isRoot = isPageRoot(state.project, id);
   const hasKids = e.children && e.children.length > 0;
 
   const row = h("div", { class: "tree-row" + (state.selectedId === id ? " selected" : ""), draggable: !isRoot, "data-id": id },
@@ -34,7 +35,7 @@ function node(id) {
         ev.stopPropagation();
         pushHistory();
         deleteElementRec(id);
-        if (state.selectedId === id) state.selectedId = state.project.rootId;
+        if (state.selectedId === id) state.selectedId = currentRootId();
         emit("all");
       },
     }, "✕"));
@@ -46,20 +47,22 @@ function node(id) {
 }
 
 export function renderHierarchy() {
-  tree.replaceChildren(node(state.project.rootId));
-  $("#statElCount").textContent = Object.keys(state.project.elements).length;
+  tree.replaceChildren(node(currentRootId()));
+  $("#statElCount").textContent = reachableIds(state.project, currentRootId()).size;
   $("#statScCount").textContent = state.project.scripts.length;
 }
 
 export function initHierarchy() {
   // "+ Add" dropdown is generated from the TAGS table
-  $("#newElTag").replaceChildren(...Object.entries(TAGS).map(([k, t]) => h("option", { value: k }, t.label)));
+  const groups = new Map();
+  Object.entries(TAGS).forEach(([k, t]) => { if (!groups.has(t.group)) groups.set(t.group, []); groups.get(t.group).push([k, t]); });
+  $("#newElTag").replaceChildren(...[...groups].map(([g, items]) => h("optgroup", { label: g }, items.map(([k, t]) => h("option", { value: k }, t.label)))));
   // dropping on the empty area of the tree → move to root
   tree.addEventListener("dragover", (ev) => ev.preventDefault());
   tree.addEventListener("drop", (ev) => {
     if (ev.target !== tree) return;
     const dragged = parseInt(ev.dataTransfer.getData("text/plain"));
-    if (!isNaN(dragged)) { pushHistory(); reparent(dragged, state.project.rootId, null); emit("all"); }
+    if (!isNaN(dragged)) { pushHistory(); reparent(dragged, currentRootId(), null); emit("all"); }
   });
   on("hierarchy", renderHierarchy);
 }

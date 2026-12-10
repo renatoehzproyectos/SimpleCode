@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto("http://localhost:4173/"); pg.wait_for_timeout(400)
 
     # counter template + play
-    pg.click('.tab[data-tab="templates"]'); pg.locator(".tpl-card button").nth(2).click(); pg.wait_for_timeout(400)
+    pg.click('.tab[data-tab="templates"]'); pg.locator(".tpl-card", has_text="Contador").locator("button").click(); pg.wait_for_timeout(400)
     pg.click("#btnPlay"); pg.wait_for_timeout(500)
     fr=pg.frame_locator("#viewportFrame")
     fr.locator("button", has_text="+").click(); fr.locator("button", has_text="+").click(); fr.locator("button", has_text="-").click()

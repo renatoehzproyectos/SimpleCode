@@ -17,13 +17,13 @@ with sync_playwright() as p:
         shot(pg,f"{tag}_1_home")
         # add element via palette
         pg.tap("#dock .fab"); pg.wait_for_timeout(350); shot(pg,f"{tag}_2_palette")
-        pg.locator(".pal-item").nth(2).tap(); pg.wait_for_timeout(300)
+        pg.locator(".pal-item", has_text="Heading").first.tap(); pg.wait_for_timeout(300)
         ok(f"{tag} placing banner", pg.locator("#placeBanner.show").count()==1 and pg.evaluate("!document.getElementById('app').dataset.sheet"))
         pg.frame_locator("#viewportFrame").locator("body").tap(position={"x":120,"y":160}); pg.wait_for_timeout(400)
         ok(f"{tag} element placed", pg.locator(".tree-row").count()==2)
         # templates -> counter, then hierarchy sheet
         pg.tap('#dock button[data-tab="templates"]'); pg.wait_for_timeout(350); shot(pg,f"{tag}_3_templates")
-        pg.locator(".tpl-card button").nth(2).tap(); pg.wait_for_timeout(500)
+        pg.locator(".tpl-card", has_text="Contador").locator("button").tap(); pg.wait_for_timeout(500)
         pg.tap('#dock button[data-tab="hierarchy"]'); pg.wait_for_timeout(350)
         ok(f"{tag} hierarchy shows", pg.locator(".tree-row").count()>=6); shot(pg,f"{tag}_4_hier")
         # move buttons: select 'BotonMenos' and move up/out

@@ -9,6 +9,9 @@ import { initAssets } from "./ui/assets.js";
 import { initTemplates } from "./ui/templates.js";
 import { initToolbar } from "./ui/toolbar.js";
 import { initMobile } from "./ui/mobile.js";
+import { initPages, renderPageBar } from "./ui/pages.js";
+import { initSettings } from "./ui/settings.js";
+import { initCodeView } from "./ui/code-view.js";
 import { initLayout } from "./core/layout.js";
 import { initViewportFit } from "./editor/viewport-fit.js";
 
@@ -22,6 +25,9 @@ initScripts();
 initAssets();
 initTemplates();
 initToolbar();
+initPages();
+initSettings();
+initCodeView();
 initMobile();
 initViewportFit();
 initLayout(); // after listeners exist: emits "layout" once

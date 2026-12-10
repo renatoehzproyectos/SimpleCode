@@ -5,6 +5,8 @@ import { emit } from "./bus.js";
 export const state = {
   project: defaultProject(),
   selectedId: 0,
+  pageId: "p1",          // page being edited
+  variant: "base",       // inspector target: base | hover | active | focus | tablet | mobile
   mode: "edit", // "edit" | "play"
   history: [],
   future: [],
@@ -15,6 +17,9 @@ export const state = {
 
 export const setStatus = (msg) => emit("status", msg);
 
+export const currentPage = () => state.project.pages.find((p) => p.id === state.pageId) || state.project.pages[0];
+export const currentRootId = () => currentPage().rootId;
+
 /* ---------- history (undo/redo): call pushHistory() BEFORE mutating ---------- */
 const snapshot = () => JSON.stringify(state.project);
 
@@ -24,8 +29,21 @@ export function pushHistory() {
   state.future = [];
 }
 
+/* Editors whose onChange fires AFTER the mutation (text inputs, selects in the block editor):
+   capturePreEdit() on focus remembers the state before editing; commitEdit() on change turns it into ONE undo step. */
+let preEdit = null;
+export const capturePreEdit = () => { preEdit = snapshot(); };
+export function commitEdit() {
+  if (preEdit == null) return pushHistory(); // no focus captured (programmatic edit) → best effort
+  state.history.push(preEdit);
+  if (state.history.length > 60) state.history.shift();
+  state.future = [];
+  preEdit = null;
+}
+
 function clampSelection() {
-  if (!state.project.elements[state.selectedId]) state.selectedId = state.project.rootId;
+  state.pageId = currentPage().id; // page may have vanished (undo)
+  if (!state.project.elements[state.selectedId]) state.selectedId = currentRootId();
 }
 
 export function undo() {
@@ -47,7 +65,8 @@ export function redo() {
 /** Replace the whole project (new / load / import). Resets selection and history. */
 export function setProject(project) {
   state.project = normalizeProject(project);
-  state.selectedId = state.project.rootId;
+  state.pageId = state.project.pages[0].id;
+  state.selectedId = currentRootId();
   state.history = [];
   state.future = [];
   emit("all");

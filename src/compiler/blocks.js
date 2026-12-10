@@ -1,44 +1,20 @@
 // Blocks → real JavaScript. Pure functions (no DOM, no global state) so they are unit-testable.
 import { jsStr, indent } from "./util.js";
 import { getBlock } from "../blocks/registry.js";
-import "../blocks/index.js"; // make sure every block is registered
+import { getOperand } from "../blocks/operands.js";
+import { getEvent, eventList } from "../blocks/events.js";
+import { compileConditionWith } from "../blocks/conditions.js";
+import "../blocks/index.js"; // make sure every block / operand / event is registered
 
 export const elGetter = (target) => `document.getElementById('el_'+${JSON.stringify(target)})`;
 
-const PROP_GETTERS = {
-  text: (t) => `(${t} ? ${t}.textContent : '')`,
-  value: (t) => `(${t} ? ${t}.value : '')`,
-  "style-background-color": (t) => `(${t} ? ${t}.style.backgroundColor : '')`,
-  "style-color": (t) => `(${t} ? ${t}.style.color : '')`,
-  "style-width": (t) => `(${t} ? ${t}.style.width : '')`,
-  "style-height": (t) => `(${t} ? ${t}.style.height : '')`,
-  "style-opacity": (t) => `(${t} ? ${t}.style.opacity : '')`,
-  "class-has": (t, op) => `(${t} ? ${t}.classList.contains(${jsStr(op.arg)}) : false)`,
-  attribute: (t, op) => `(${t} ? ${t}.getAttribute(${jsStr(op.arg)}) : '')`,
-};
-
 export function compileOperand(op) {
   if (!op) return "undefined";
-  switch (op.kind) {
-    case "number": return String(parseFloat(op.value) || 0);
-    case "string": return jsStr(op.value);
-    case "boolean": return op.value ? "true" : "false";
-    case "variable": return "v_" + op.name;
-    case "prop": {
-      const get = PROP_GETTERS[op.prop];
-      return get ? get(elGetter(op.target), op) : "''";
-    }
-    default: return "undefined";
-  }
+  const def = getOperand(op.kind);
+  return def ? def.compile(op, { op: compileOperand, el: elGetter, str: jsStr }) : "undefined";
 }
 
-const COMPARE = { "==": "==", "!=": "!=", ">": ">", "<": "<", ">=": ">=", "<=": "<=" };
-
-export function compileCondition(c) {
-  if (!c) return "true";
-  if (c.op === "TRUTHY") return compileOperand(c.left);
-  return `(${compileOperand(c.left)} ${COMPARE[c.op] || "=="} ${compileOperand(c.right)})`;
-}
+export const compileCondition = (c) => compileConditionWith(c, compileOperand);
 
 /** Context handed to every block's compile(b, c). `depth` is the nesting level (use it for unique loop vars). */
 function makeCtx(depth) {
@@ -50,6 +26,8 @@ function makeCtx(depth) {
     str: jsStr,
     indent,
     blocks: (list) => compileBlocks(list, depth + 1),
+    /** run `code` with `t` = the element, only if it exists */
+    guard: (target, code) => `{ const t = ${elGetter(target)}; if (t) { ${code} } }`,
   };
 }
 
@@ -59,32 +37,35 @@ export function compileBlock(b, depth = 0) {
 }
 
 export function compileBlocks(list, depth = 0) {
-  return (list || []).map((b) => compileBlock(b, depth)).join("\n");
+  return (list || []).map((b) => compileBlock(b, depth)).filter(Boolean).join("\n");
 }
 
-export function compileScripts(project) {
+/** list variable initial: JSON array or comma separated text */
+function parseList(initial) {
+  const s = String(initial == null ? "" : initial).trim();
+  if (s.startsWith("[")) { try { const v = JSON.parse(s); if (Array.isArray(v)) return v; } catch { /* fall through */ } }
+  return s ? s.split(",").map((x) => x.trim()).filter(Boolean) : [];
+}
+
+export function compileScripts(project, pageId) {
   const out = [];
   (project.variables || []).forEach((v) => {
     const val =
       v.type === "number" ? parseFloat(v.initial) || 0
       : v.type === "boolean" ? (v.initial === "true" || v.initial === true)
+      : v.type === "list" ? JSON.stringify(parseList(v.initial))
       : jsStr(v.initial || "");
     out.push(`let v_${v.name} = ${val};`);
   });
 
-  project.scripts.forEach((s) => {
-    const body = compileBlocks(s.children);
-    if (s.event === "load") {
-      out.push(`window.addEventListener('load', function(){\n${indent(body)}\n});`);
-    } else if (s.event === "interval") {
-      out.push(`setInterval(function(){\n${indent(body)}\n}, ${parseInt(s.ms) || 1000});`);
-    } else if (s.event === "keydown") {
-      const inner = indent(`if(e.key === ${jsStr(s.key)}){\n${indent(body)}\n}`);
-      out.push(`document.addEventListener('keydown', function(e){\n${inner}\n});`);
-    } else {
-      if (s.target == null) return;
-      out.push(`${elGetter(s.target)}.addEventListener('${s.event}', function(e){\n${indent(body)}\n});`);
-    }
+  const ctx = { el: elGetter, str: jsStr, indent };
+  const scripts = project.scripts.filter((s) => s.page == null || pageId == null || s.page === pageId);
+  const compiled = scripts.map((s) => {
+    const def = getEvent(s.event);
+    return { order: def?.order ?? 2, code: def ? def.compile(s, compileBlocks(s.children), ctx) : "" };
   });
+  [0, 1, 2].forEach((order) => compiled.filter((x) => x.order === order && x.code).forEach((x) => out.push(x.code)));
   return out.join("\n\n");
 }
+
+export { eventList };

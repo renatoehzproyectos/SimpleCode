@@ -109,7 +109,7 @@ html[data-layout="compact"][data-orient="bottom"] #left, html[data-layout="compa
 html[data-layout="compact"][data-orient="bottom"] #scriptPanel, html[data-layout="compact"][data-orient="bottom"] #addSheet {
   left:0; right:0; bottom:0; height:var(--sheet-h); border-radius:20px 20px 0 0; border-bottom:none; transform:translateY(106%);
 }
-html[data-layout="compact"][data-orient="bottom"] #addSheet { height:auto; max-height:70%; }
+html[data-layout="compact"][data-orient="bottom"] #addSheet { height:70%; }
 html[data-layout="compact"] #app[data-tall] { --sheet-h:calc(100% - 6px); }
 html[data-layout="compact"] #app[data-sheet="left"] #left, html[data-layout="compact"] #app[data-sheet="right"] #right,
 html[data-layout="compact"] #app[data-sheet="script"] #scriptPanel, html[data-layout="compact"] #app[data-sheet="add"] #addSheet { transform:none; }
@@ -160,6 +160,7 @@ html[data-layout="compact"] #extraCssBox, html[data-layout="compact"] #rawJsBox 
 /* element palette */
 html[data-layout="compact"] #palette { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:6px 14px calc(16px + var(--safe-b)); overflow:auto; }
 html[data-layout="compact"][data-orient="rail"] #palette { grid-template-columns:repeat(4,1fr); }
+html[data-layout="compact"] .pal-group { grid-column:1 / -1; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); margin:8px 2px 0; }
 html[data-layout="compact"] .pal-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:76px; padding:10px 4px; background:var(--bg2); border-radius:16px; }
 html[data-layout="compact"] .pal-item:active { background:var(--accent); }
 html[data-layout="compact"] .pal-ico { font-size:24px; line-height:1; }
@@ -226,3 +227,14 @@ html[data-layout="compact"][data-orient="rail"] #statusBar { bottom:14px; left:c
 html[data-layout="compact"] #canvasWrap { justify-content:safe center; }
 html[data-layout="compact"][data-orient="rail"] #app[data-sheet="right"] #canvasWrap { padding-right:calc(min(380px,52%) + 10px); }
 html[data-layout="compact"][data-orient="rail"] #app[data-sheet="left"] #canvasWrap { padding-left:calc(min(380px,52%) + 10px); }
+
+/* pages bar, code viewer, new editor bits on phones */
+html[data-layout="compact"] #pageBar button { min-width:44px; padding:0; }
+html[data-layout="compact"] .code-card { height:100%; border-radius:14px; }
+html[data-layout="compact"] #codeModal { padding:8px; }
+html[data-layout="compact"] .code-head { flex-wrap:wrap; }
+html[data-layout="compact"] .code-area { min-width:0; font-size:12px; }
+html[data-layout="compact"] .cond-row { gap:6px; }
+html[data-layout="compact"] .variant-bar select { min-height:42px; }
+html[data-layout="compact"] .chk input { min-height:0; width:20px; height:20px; }
+html[data-layout="compact"] .upload-btn { min-width:40px; }

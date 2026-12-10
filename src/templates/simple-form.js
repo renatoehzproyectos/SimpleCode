@@ -1,4 +1,4 @@
-import { state, pushHistory } from "../core/state.js";
+import { state, pushHistory, currentRootId, currentPage } from "../core/state.js";
 import { addElement } from "../core/elements.js";
 import { newBlockId } from "../core/project.js";
 
@@ -8,7 +8,7 @@ export default {
   apply() {
     pushHistory();
     const p = state.project;
-    const wrapId = addElement("container", p.rootId);
+    const wrapId = addElement("container", currentRootId());
     p.elements[wrapId].name = "FormularioBox";
     Object.assign(p.elements[wrapId].style, { display: "flex", gap: "8px", padding: "12px", "align-items": "center" });
 
@@ -21,7 +21,7 @@ export default {
     Object.assign(p.elements[sendId].style, { padding: "8px 16px", "border-radius": "6px", border: "none", "background-color": "#3a8fd9", color: "#fff", cursor: "pointer" });
 
     p.scripts.push({
-      event: "click", target: sendId, key: "", ms: 1000,
+      page: currentPage().id, event: "click", target: sendId, key: "", ms: 1000,
       children: [{ id: newBlockId(), type: "alert", value: { kind: "prop", target: inputId, prop: "value" } }],
     });
     return wrapId;

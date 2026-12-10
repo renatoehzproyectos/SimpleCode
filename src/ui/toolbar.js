@@ -1,8 +1,10 @@
 // Top toolbar, tabs, keyboard shortcuts, status bar.
 import { $ } from "./dom.js";
-import { state, undo, redo, setProject, setStatus } from "../core/state.js";
+import { state, undo, redo, setProject, setStatus, currentPage } from "../core/state.js";
 import { defaultProject } from "../core/project.js";
-import { genDocument } from "../compiler/document.js";
+import JSZip from "jszip";
+import { genDocument, genSiteFiles } from "../compiler/document.js";
+import { pageFile, slug } from "../core/project.js";
 import { getSavedProjects, saveProject } from "../storage.js";
 import { importFiles } from "../importer/index.js";
 import { cancelPlacing, closeFloatToolbar } from "../editor/preview.js";
@@ -18,13 +20,27 @@ function setMode(mode) {
   emit("viewport");
 }
 
-function exportHtml() {
-  const blob = new Blob([genDocument(state.project, "export")], { type: "text/html" });
+function download(blob, filename) {
   const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement("a"), { href: url, download: "index.html" });
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  setStatus("Exported standalone index.html");
+}
+
+function exportHtml() {
+  const page = currentPage();
+  const name = pageFile(page);
+  download(new Blob([genDocument(state.project, "export", page.id)], { type: "text/html" }), name);
+  setStatus(`Exportado ${name} (un solo archivo, página actual).`);
+}
+
+async function exportZip() {
+  const zip = new JSZip();
+  const files = genSiteFiles(state.project);
+  Object.entries(files).forEach(([name, content]) => zip.file(name, content));
+  const blob = await zip.generateAsync({ type: "blob" });
+  download(blob, `${slug(state.project.name)}.zip`);
+  setStatus(`Exportado ZIP con ${state.project.pages.length} página(s). Súbelo a Vercel/Netlify/GitHub Pages tal cual.`);
 }
 
 function save() {
@@ -84,6 +100,7 @@ export function initToolbar() {
   $("#btnPlay").addEventListener("click", () => setMode("play"));
   $("#btnStop").addEventListener("click", () => setMode("edit"));
   $("#btnExport").addEventListener("click", exportHtml);
+  $("#btnExportZip").addEventListener("click", exportZip);
 
   $("#btnNew").addEventListener("click", () => {
     if (!confirm("Start a new project? Unsaved changes will be lost.")) return;

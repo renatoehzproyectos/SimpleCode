@@ -132,3 +132,31 @@ h4{margin:10px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.04e
 #toolbar .grp.file{order:1;} #toolbar .s1{order:2;} #projName{order:3;} #toolbar .s2{order:4;}
 #toolbar .hist{order:5;} #toolbar .s3{order:6;} #toolbar .play{order:7;} #toolbar .spacer{order:8;} #btnExport{order:9;}
 #btnMenu{order:0;}
+
+/* Block editor extras */
+.code-area{width:100%;min-width:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#111;color:#d7e3f4;border:1px solid #3a3a3a;border-radius:6px;padding:8px;resize:vertical;}
+.cond-box{display:flex;flex-direction:column;gap:4px;margin-bottom:2px;}
+.cond-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap;}
+.add-cond{align-self:flex-start;font-size:11px;padding:2px 8px;}
+.chk{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#cfd8e3;}
+.op-body{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;}
+.op-body .op-editor{background:rgba(255,255,255,.04);}
+
+/* Inspector extras */
+.variant-bar{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px;padding:8px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;}
+.variant-bar label{font-size:11px;color:#9fb0c3;}
+.variant-note{color:#e0a96d;}
+.upload-btn{padding:2px 7px;flex-shrink:0;}
+
+/* Pages bar */
+#pageBar{display:flex;gap:4px;margin-bottom:8px;}
+#pageBar select{flex:1;min-width:0;}
+#pageBar button{padding:2px 8px;}
+
+/* Code viewer */
+#codeModal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:16px;}
+#codeModal.show{display:flex;}
+.code-card{display:flex;flex-direction:column;width:min(900px,100%);height:min(640px,100%);background:#1e1e1e;border:1px solid #3a3a3a;border-radius:12px;overflow:hidden;}
+.code-head{display:flex;gap:8px;align-items:center;padding:10px;background:#252525;border-bottom:1px solid #3a3a3a;}
+.code-head .spacer{flex:1;}
+#codeText{flex:1;width:100%;border:none;border-radius:0;background:#111;color:#d7e3f4;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:12px;resize:none;}
